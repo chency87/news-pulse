@@ -10,7 +10,7 @@ Reference architecture and requirements plan for a production-grade News Pulse s
 This document is intentionally forward-looking. It preserves product and
 architecture decisions that may extend beyond the current MVP implementation;
 for current code layout and implemented interfaces, see
-[Repository Layout](repository-layout.md) and [Current Codebase Judgment](current-codebase-judgment.md).
+[Repository Layout](../repository-layout.md) and [Current Codebase Judgment](../current-codebase-judgment.md).
 
 ## Reference Repo Findings
 
@@ -184,7 +184,7 @@ External Sources
 ## Initial Recommended Repository Layout
 
 The current repository uses a simpler Python package layout documented in
-[Repository Layout](repository-layout.md). The layout below is retained as a
+[Repository Layout](../repository-layout.md). The layout below is retained as a
 future split-out option if the API, worker runtime, and dashboard need separate
 deployable applications.
 

@@ -13,10 +13,11 @@ nav:
   - Home: index.md
   - Architecture:
       - Overview: architecture.md
-      - System Design Plan: system-design-plan.md
       - Repository Layout: repository-layout.md
       - Current Codebase Judgment: current-codebase-judgment.md
-      - Feature Breakdown: feature-breakdown.md
+      - Planning:
+          - System Design Plan: planning/system-design-plan.md
+          - Feature Breakdown: planning/feature-breakdown.md
   - Core Modules:
       - Connectors: connectors.md
       - Ingestion: ingestion.md
