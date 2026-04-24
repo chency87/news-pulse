@@ -1,0 +1,52 @@
+[app]
+name = "news-pulse"
+environment = "development"
+log_level = "INFO"
+
+[database]
+url = "sqlite:///./data/news_pulse.db"
+
+[redis]
+url = "redis://localhost:6379"
+
+[broker]
+transport = "redis"
+ingest_bind = "tcp://127.0.0.1:5555"
+events_bind = "tcp://127.0.0.1:5556"
+tasks_bind = "tcp://127.0.0.1:5558"
+
+[ingestion]
+source_fetch_timeout_seconds = 20.0
+default_fetch_interval_seconds = 300
+
+[prefilter]
+enabled = true
+duplicate_window_hours = 24
+similarity_threshold = 0.62
+
+[llm_policy]
+enabled = true
+min_content_chars_for_llm = 40
+high_value_fields = ["conflict_security", "politics", "economy", "health", "climate_disaster", "technology"]
+low_value_fields = ["general"]
+force_llm_fields = []
+skip_llm_fields = []
+
+[storage]
+mode = "metadata_only"
+
+[llm]
+provider = "openai"
+api_key = ""
+model = "gpt-4o-mini"
+base_url = "http://localhost:8081"
+max_tokens = 500
+temperature = 0.3
+timeout_seconds = 120.0
+article_excerpt_chars = 900
+batch_max_items = 3
+batch_max_prompt_chars = 1800
+
+[llm.extra_body]
+# Optional provider-specific request parameters merged into every chat request.
+provider = "codex"

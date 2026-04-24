@@ -1,0 +1,280 @@
+# News Pulse rule examples for common user profiles.
+#
+# Copy the blocks you need into news_pulse_rules.toml, replace placeholder
+# destinations, then run:
+#   uv run news-pulse start
+#
+# Live delivery today:
+# - [[rules]] create immediate alert pushes from cluster/trend matches.
+# - [[digests]] create scheduled summary pushes.
+# - [[push_rules]] are synced for policy explanation/dry-run and future routing.
+
+# ---------------------------------------------------------------------------
+# Shared delivery audiences
+# ---------------------------------------------------------------------------
+
+[[audiences]]
+id = "finance-desk"
+name = "Finance Desk"
+enabled = true
+
+[[audiences.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=FINANCE_KEY"
+target_language = "zh-CN"
+
+[[audiences]]
+id = "tech-watch"
+name = "High-Tech Watch"
+enabled = true
+
+[[audiences.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=TECH_KEY"
+target_language = "zh-CN"
+
+[[audiences]]
+id = "security-watch"
+name = "War And Security Watch"
+enabled = true
+
+[[audiences.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=SECURITY_KEY"
+target_language = "zh-CN"
+
+
+# ---------------------------------------------------------------------------
+# Finance user: immediate pushes for market/economy clusters and fast trends
+# ---------------------------------------------------------------------------
+
+[[rules]]
+id = "finance-economy-high-quality"
+name = "Finance - High Quality Economy Cluster"
+enabled = true
+suppression_window_minutes = 45
+
+[rules.conditions]
+topics = ["economy", "finance", "markets"]
+min_osint_quality = 0.55
+
+[[rules.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=FINANCE_KEY"
+target_language = "zh-CN"
+
+[[rules]]
+id = "finance-economy-trend-spike"
+name = "Finance - Economy Trend Spike"
+enabled = true
+suppression_window_minutes = 60
+
+[rules.conditions]
+scope = "topic"
+key = "economy"
+min_multiplier = 2.0
+
+[[rules.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=FINANCE_KEY"
+target_language = "zh-CN"
+
+[[digests]]
+id = "finance-morning-brief"
+name = "Finance Morning Brief"
+enabled = true
+schedule = "0 8 * * 1-5"
+window_minutes = 960
+max_items = 12
+emergency_severities = ["high", "critical"]
+include_topics = ["economy", "finance", "markets", "politics"]
+min_osint_quality = 0.2
+
+[[digests.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=FINANCE_KEY"
+target_language = "zh-CN"
+
+
+# ---------------------------------------------------------------------------
+# High-tech user: AI, chips, cloud, cyber, regulation
+# ---------------------------------------------------------------------------
+
+[[rules]]
+id = "tech-high-quality-cluster"
+name = "High-Tech - Important Cluster"
+enabled = true
+suppression_window_minutes = 45
+
+[rules.conditions]
+topics = ["technology", "ai", "cybersecurity"]
+min_osint_quality = 0.5
+
+[[rules.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=TECH_KEY"
+target_language = "zh-CN"
+
+[[rules]]
+id = "tech-ai-trend-spike"
+name = "High-Tech - AI Trend Spike"
+enabled = true
+suppression_window_minutes = 90
+
+[rules.conditions]
+scope = "topic"
+key = "ai"
+min_multiplier = 2.2
+
+[[rules.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=TECH_KEY"
+target_language = "zh-CN"
+
+[[digests]]
+id = "tech-evening-brief"
+name = "High-Tech Evening Brief"
+enabled = true
+schedule = "0 18 * * 1-5"
+window_minutes = 1440
+max_items = 15
+emergency_severities = ["high", "critical"]
+include_topics = ["technology", "ai", "cybersecurity", "politics", "economy"]
+min_osint_quality = 0.15
+
+[[digests.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=TECH_KEY"
+target_language = "zh-CN"
+
+
+# ---------------------------------------------------------------------------
+# War/security user: conflict/security pushes and shorter suppression windows
+# ---------------------------------------------------------------------------
+
+[[rules]]
+id = "security-conflict-high-quality"
+name = "War And Security - Conflict Cluster"
+enabled = true
+suppression_window_minutes = 20
+
+[rules.conditions]
+topics = ["conflict", "security"]
+min_osint_quality = 0.45
+
+[[rules.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=SECURITY_KEY"
+target_language = "zh-CN"
+
+[[rules]]
+id = "security-conflict-trend-spike"
+name = "War And Security - Conflict Trend Spike"
+enabled = true
+suppression_window_minutes = 30
+
+[rules.conditions]
+scope = "topic"
+key = "conflict"
+min_multiplier = 1.6
+
+[[rules.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=SECURITY_KEY"
+target_language = "zh-CN"
+
+[[rules]]
+id = "security-region-middle-east-spike"
+name = "War And Security - Middle East Region Spike"
+enabled = true
+suppression_window_minutes = 45
+
+[rules.conditions]
+scope = "region"
+key = "middle-east"
+min_multiplier = 1.8
+
+[[rules.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=SECURITY_KEY"
+target_language = "zh-CN"
+
+[[digests]]
+id = "security-shift-brief"
+name = "War And Security Shift Brief"
+enabled = true
+schedule = "0 */6 * * *"
+window_minutes = 360
+max_items = 20
+emergency_severities = ["medium", "high", "critical"]
+include_topics = ["conflict", "security", "politics", "climate_disaster"]
+min_osint_quality = 0.1
+
+[[digests.delivery_channels]]
+type = "wecom"
+destination = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=SECURITY_KEY"
+target_language = "zh-CN"
+
+
+# ---------------------------------------------------------------------------
+# Optional push policy dry-run examples.
+# These are not the live delivery router yet, but they help you test richer
+# matching through:
+#   uv run news-pulse rules-explain article <article-id>
+# ---------------------------------------------------------------------------
+
+[[push_rules]]
+id = "push-finance-breaking"
+name = "Push Policy - Finance Breaking"
+enabled = true
+mode = "immediate"
+priority = "breaking"
+dedupe_key = "cluster"
+cooldown_minutes = 30
+audiences = ["finance-desk"]
+
+[push_rules.match]
+topics = ["economy", "finance", "markets"]
+keywords_any = ["central bank", "inflation", "rate cut", "bank failure", "sanctions"]
+min_confidence = 0.6
+
+[push_rules.package]
+template = "breaking_card"
+include_sources = true
+include_why = true
+
+[[push_rules]]
+id = "push-tech-watchlist"
+name = "Push Policy - Tech Watchlist"
+enabled = true
+mode = "monitor"
+priority = "normal"
+audiences = ["tech-watch"]
+
+[push_rules.match]
+topics = ["technology", "ai", "cybersecurity"]
+keywords_any = ["chip export", "model safety", "data breach", "zero-day", "AI regulation"]
+
+[push_rules.monitor]
+queue_for_digest = true
+digest_rule_ids = ["tech-evening-brief"]
+
+[[push_rules]]
+id = "push-security-emergency"
+name = "Push Policy - Security Emergency"
+enabled = true
+mode = "immediate"
+priority = "emergency"
+dedupe_key = "cluster"
+cooldown_minutes = 10
+audiences = ["security-watch"]
+
+[push_rules.match]
+topics = ["conflict", "security"]
+keywords_any = ["evacuation", "missile", "explosion", "attack", "airstrike"]
+min_confidence = 0.65
+
+[push_rules.package]
+template = "emergency_card"
+include_sources = true
+include_why = true

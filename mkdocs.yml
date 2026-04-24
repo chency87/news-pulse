@@ -1,0 +1,44 @@
+site_name: News Pulse
+site_description: OSINT news ingestion, scoring, trend detection, and alerting platform.
+repo_name: news-pulse
+docs_dir: docs
+site_dir: site
+strict: true
+
+theme:
+  name: mkdocs
+  locale: en
+
+nav:
+  - Home: index.md
+  - Architecture:
+      - Overview: architecture.md
+      - System Design Plan: system-design-plan.md
+      - Repository Layout: repository-layout.md
+      - Current Codebase Judgment: current-codebase-judgment.md
+      - Feature Breakdown: feature-breakdown.md
+  - Core Modules:
+      - Connectors: connectors.md
+      - Ingestion: ingestion.md
+      - Enrichment: enrichment.md
+      - Prefilter: prefilter.md
+      - Clustering: clustering.md
+      - Scoring: scoring.md
+      - Trends: trends.md
+      - Alerts: alerts.md
+      - Digests: digests.md
+      - Push Policy: push-policy.md
+      - Decision Visibility: decisions.md
+      - AI: ai.md
+  - Infrastructure:
+      - Broker: broker.md
+      - Pipeline: pipeline.md
+      - Scheduler: scheduler.md
+  - Interfaces:
+      - REST API: api.md
+      - Dashboard: dashboard.md
+      - CLI: cli.md
+  - Operations:
+      - Configuration: configuration.md
+      - Rule Examples: rule-examples.md
+      - Deployment: deployment.md

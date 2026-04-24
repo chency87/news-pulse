@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>News Pulse | Command Desk</title>
+    <style>
+      /* Clay Inspired Design System */
+      :root {
+        --warm-cream: #faf9f7;
+        --clay-black: #000000;
+        --pure-white: #ffffff;
+        --oat-border: #dad4c8;
+        --oat-light: #eee9df;
+        --warm-silver: #9f9b93;
+        
+        /* Swatches */
+        --matcha-300: #84e7a5;
+        --matcha-600: #078a52;
+        --slushie-500: #3bd3fd;
+        --lemon-500: #fbbd41;
+        --ube-800: #43089f;
+        --pomegranate-400: #fc7981;
+        
+        /* Typography */
+        --sans: "Roobert", "Avenir Next", "Segoe UI", sans-serif;
+        --mono: "Space Mono", monospace;
+        
+        /* Shadows */
+        --clay-shadow: rgba(0,0,0,0.1) 0px 1px 1px, rgba(0,0,0,0.04) 0px -1px 1px inset, rgba(0,0,0,0.05) 0px -0.5px 1px;
+        --hard-shadow: rgb(0,0,0) -7px 7px;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--warm-cream);
+        color: var(--clay-black);
+        font-family: var(--sans);
+        line-height: 1.5;
+        min-height: 100vh;
+      }
+
+      h1, h2, h3, h4 {
+        margin: 0;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      /* Layout */
+      .app-container {
+        display: grid;
+        grid-template-columns: 280px 1fr 340px;
+        gap: 24px;
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 40px 24px;
+      }
+
+      @media (max-width: 1200px) {
+        .app-container {
+          grid-template-columns: 240px 1fr;
+        }
+        .right-rail {
+          display: none;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .app-container {
+          grid-template-columns: 1fr;
+          padding: 20px 16px;
+        }
+        .sidebar {
+          display: none;
+        }
+        .ticker-shell {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+
+      /* Components */
+      .card {
+        background: var(--pure-white);
+        border: 1px solid var(--oat-border);
+        border-radius: 24px;
+        box-shadow: var(--clay-shadow);
+        overflow: hidden;
+      }
+
+      .section-header {
+        padding: 24px;
+        border-bottom: 1px solid var(--oat-light);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .section-title {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1.08px;
+        color: var(--warm-silver);
+      }
+
+      /* Sidebar & Tabs */
+      .sidebar {
+        position: sticky;
+        top: 40px;
+        height: fit-content;
+      }
+
+      .nav-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px;
+      }
+
+      .nav-item {
+        padding: 12px 16px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-weight: 500;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .nav-item:hover {
+        background-color: var(--oat-light);
+      }
+
+      .nav-item.active {
+        background-color: var(--clay-black);
+        color: var(--pure-white);
+      }
+
+      .count-badge {
+        font-family: var(--mono);
+        font-size: 12px;
+        opacity: 0.6;
+      }
+
+      /* Feed */
+      .feed-container {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .llm-ticker {
+        margin-bottom: 16px;
+        border-color: var(--clay-black);
+      }
+
+      .ticker-shell {
+        display: flex;
+        align-items: stretch;
+        gap: 14px;
+        min-height: 118px;
+        padding: 18px;
+        background: linear-gradient(90deg, var(--clay-black), #222);
+        color: var(--pure-white);
+      }
+
+      .ticker-label {
+        flex: 0 0 auto;
+        align-self: flex-start;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: var(--slushie-500);
+        color: var(--clay-black);
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .ticker-viewport {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      .ticker-track {
+        display: inline-flex;
+        gap: 18px;
+        min-width: max-content;
+        animation: tickerScroll 55s linear infinite;
+      }
+
+      .ticker-track:hover {
+        animation-play-state: paused;
+      }
+
+      .ticker-item {
+        display: grid;
+        gap: 6px;
+        width: min(520px, 70vw);
+        min-height: 78px;
+        padding: 14px 16px;
+        border: 1px solid rgba(255,255,255,0.18);
+        border-radius: 18px;
+        background: rgba(255,255,255,0.08);
+        font-size: 14px;
+      }
+
+      .ticker-item strong {
+        color: var(--slushie-500);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .ticker-item span {
+        display: -webkit-box;
+        color: rgba(255,255,255,0.86);
+        line-height: 1.35;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .ticker-empty {
+        color: rgba(255,255,255,0.72);
+        font-family: var(--mono);
+        font-size: 13px;
+      }
+
+      @keyframes tickerScroll {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+
+      .article-card {
+        padding: 32px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: 1px solid var(--oat-border);
+        background: var(--pure-white);
+        border-radius: 24px;
+      }
+
+      .article-card:hover {
+        transform: rotateZ(-1deg) translateY(-4px);
+        box-shadow: var(--hard-shadow);
+        border-color: var(--clay-black);
+      }
+
+      .article-eyebrow {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.08px;
+      }
+
+      .tag {
+        padding: 4px 10px;
+        border-radius: 1584px;
+        background: var(--oat-light);
+      }
+
+      .tag.region { background: var(--matcha-300); }
+      .tag.alert { background: var(--pomegranate-400); color: white; }
+      .tag.llm { background: var(--slushie-500); }
+      .tag.skip { background: var(--lemon-500); }
+      .tag.duplicate { background: var(--ube-800); color: white; }
+
+      .article-title {
+        font-size: 28px;
+        line-height: 1.1;
+        margin-bottom: 16px;
+      }
+
+      .article-summary {
+        font-size: 16px;
+        color: var(--warm-silver);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* Infinite Scroll Loader */
+      #loader {
+        padding: 40px;
+        text-align: center;
+        color: var(--warm-silver);
+        font-family: var(--mono);
+        font-size: 14px;
+      }
+
+      /* Detail Panel Overlay */
+      .detail-overlay {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background: rgba(0,0,0,0.2);
+        backdrop-filter: blur(4px);
+        display: none;
+        justify-content: flex-end;
+        z-index: 1000;
+      }
+
+      .detail-panel {
+        width: min(800px, 100%);
+        background: var(--warm-cream);
+        height: 100%;
+        box-shadow: -20px 0 60px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      @keyframes slideIn {
+        from { transform: translateX(100%); }
+        to { transform: translateX(0); }
+      }
+
+      @keyframes popIn {
+        from { transform: scale(0.95); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+      }
+
+      .detail-header {
+        padding: 40px;
+        background: var(--pure-white);
+        border-bottom: 1px solid var(--oat-border);
+      }
+
+      .detail-content {
+        padding: 40px;
+        overflow-y: auto;
+        flex: 1;
+        line-height: 1.8;
+        font-size: 18px;
+      }
+
+      .close-btn {
+        position: absolute;
+        top: 24px;
+        left: -60px;
+        width: 48px;
+        height: 48px;
+        background: var(--pure-white);
+        border: 1px solid var(--oat-border);
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--clay-shadow);
+      }
+
+      .close-btn:hover {
+        transform: rotateZ(-8deg);
+        box-shadow: var(--hard-shadow);
+      }
+
+      /* Metrics Section */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 16px;
+        margin-bottom: 32px;
+        grid-column: 1 / -1;
+      }
+
+      @media (max-width: 768px) {
+        .metrics-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .metric-card {
+        padding: 24px;
+        background: var(--pure-white);
+        border: 1px solid var(--oat-border);
+        border-radius: 24px;
+      }
+
+      .metric-value {
+        font-size: 40px;
+        font-weight: 600;
+        line-height: 1;
+        margin-bottom: 8px;
+      }
+
+      .metric-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1.08px;
+        color: var(--warm-silver);
+      }
+
+      /* Right Rail List */
+      .rail-item {
+        padding: 16px;
+        border-bottom: 1px solid var(--oat-light);
+      }
+
+      .rail-item:last-child {
+        border-bottom: none;
+      }
+
+      .rail-item h4 {
+        font-size: 16px;
+        margin-bottom: 4px;
+      }
+
+      .rail-item p {
+        font-size: 13px;
+        color: var(--warm-silver);
+        margin: 0;
+      }
+
+      .why-panel {
+        margin-top: 24px;
+        padding: 24px;
+        background: var(--pure-white);
+        border: 1px solid var(--oat-border);
+        border-radius: 20px;
+      }
+
+      .why-panel h3 {
+        margin-bottom: 12px;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--warm-silver);
+      }
+
+      .why-row {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--oat-light);
+        font-size: 14px;
+      }
+
+      .why-row:last-child {
+        border-bottom: none;
+      }
+
+    </style>
+  </head>
+  <body>
+
+    <div class="app-container">
+      
+      <!-- Metrics Bar -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-value" id="m-sources">--</div>
+          <div class="metric-label">Sources</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="m-articles">--</div>
+          <div class="metric-label">Articles</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="m-clusters">--</div>
+          <div class="metric-label">Clusters</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="m-trends">--</div>
+          <div class="metric-label">Trends</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="m-alerts">--</div>
+          <div class="metric-label">Alerts</div>
+        </div>
+      </div>
+
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <div class="card">
+          <div class="section-header">
+            <span class="section-title">Field Discovery</span>
+            <div id="live-indicator" style="display:flex; align-items:center; gap:6px; font-size:10px; font-weight:700; color:var(--warm-silver)">
+               <span style="width:8px; height:8px; border-radius:50%; background:var(--oat-border)" id="live-dot"></span>
+               LIVE
+            </div>
+          </div>
+          <div class="nav-group" id="region-nav">
+            <div class="nav-item active" data-region="all" id="nav-all">
+              <span>All Fields</span>
+              <span class="count-badge" id="c-all">0</span>
+            </div>
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Feed -->
+      <main>
+        <section class="card llm-ticker" aria-label="LLM summaries">
+          <div class="ticker-shell">
+            <span class="ticker-label">LLM summaries</span>
+            <div class="ticker-viewport">
+              <div class="ticker-track" id="llm-ticker-track">
+                <span class="ticker-empty">Waiting for actual LLM summaries...</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="feed-container" id="article-feed">
+          <!-- Articles injected here -->
+        </div>
+        <div id="loader">Scanning the wires...</div>
+      </main>
+
+      <!-- Right Rail -->
+      <aside class="right-rail">
+        <div class="feed-container">
+          
+          <div class="card">
+            <div class="section-header">
+              <span class="section-title">Latest Alerts</span>
+            </div>
+            <div id="alerts-list">
+              <!-- Alerts injected here -->
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-header">
+              <span class="section-title">Active Clusters</span>
+            </div>
+            <div id="clusters-list">
+              <!-- Clusters injected here -->
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-header">
+              <span class="section-title">Trend Radar</span>
+            </div>
+            <div id="trends-list">
+              <!-- Trends injected here -->
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- Detail Panel -->
+    <div class="detail-overlay" id="detail-overlay">
+      <div class="detail-panel">
+        <button class="close-btn" id="close-detail">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="detail-header" id="detail-header">
+          <!-- Header info -->
+        </div>
+        <div class="detail-content" id="detail-content">
+          <!-- Full article content -->
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const state = {
+        region: 'all',
+        offset: 0,
+        limit: 15,
+        loading: false,
+        hasMore: true,
+        articleIds: new Set(),
+        llmSummaryIds: new Set(),
+        llmSummaries: [],
+        regions: [
+          {id: 'us', label: 'United States'},
+          {id: 'middle-east', label: 'Middle East'},
+          {id: 'europe-russia', label: 'Europe & Russia'},
+          {id: 'asia', label: 'Asia'},
+          {id: 'africa', label: 'Africa'},
+          {id: 'latam', label: 'Latin America'}
+        ]
+      };
+
+      const $ = id => document.getElementById(id);
+
+      // Initialize regions
+      function initRegions() {
+        const container = $('region-nav');
+        
+        // Setup "All Fields" listener
+        $('nav-all').onclick = () => switchRegion('all');
+        
+        state.regions.forEach(r => {
+          const div = document.createElement('div');
+          div.className = 'nav-item';
+          div.dataset.region = r.id;
+          div.innerHTML = `<span>${r.label}</span><span class="count-badge" id="c-${r.id}">0</span>`;
+          div.onclick = () => switchRegion(r.id);
+          container.appendChild(div);
+        });
+      }
+
+      async function switchRegion(regionId) {
+        if (state.region === regionId) return;
+        state.region = regionId;
+        state.offset = 0;
+        state.hasMore = true;
+        state.articleIds.clear();
+        state.llmSummaryIds.clear();
+        state.llmSummaries = [];
+        $('article-feed').innerHTML = '';
+        renderLLMTicker();
+        
+        document.querySelectorAll('.nav-item').forEach(el => {
+          el.classList.toggle('active', el.dataset.region === regionId);
+        });
+        
+        await fetchArticles();
+      }
+
+      async function fetchArticles() {
+        if (state.loading || !state.hasMore) return;
+        state.loading = true;
+        $('loader').style.display = 'block';
+
+        try {
+          const url = `/articles?limit=${state.limit}&offset=${state.offset}${state.region !== 'all' ? '&region=' + state.region : ''}`;
+          const res = await fetch(url);
+          const data = await res.json();
+
+          if (data.length < state.limit) state.hasMore = false;
+          
+          // Duplicate prevention check
+          const uniqueNewItems = data.filter(item => !state.articleIds.has(item.id));
+          uniqueNewItems.forEach(item => state.articleIds.add(item.id));
+          
+          state.offset += data.length;
+          
+          if (uniqueNewItems.length > 0) {
+            renderArticles(uniqueNewItems);
+            updateLLMTicker(uniqueNewItems);
+          }
+        } catch (e) {
+          console.error("Fetch failed", e);
+        } finally {
+          state.loading = false;
+          $('loader').style.display = 'none';
+        }
+      }
+
+      async function refreshLatestArticles() {
+        if (state.loading) return;
+        try {
+          const url = `/articles?limit=${state.limit}&offset=0${state.region !== 'all' ? '&region=' + state.region : ''}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          const unseen = data.filter(item => !state.articleIds.has(item.id)).reverse();
+          unseen.forEach(item => state.articleIds.add(item.id));
+          if (unseen.length > 0) {
+            renderArticles(unseen, true);
+            updateLLMTicker(unseen, true);
+            fetchSidebarData();
+          }
+        } catch (e) {
+          console.error("Latest article refresh failed", e);
+        }
+      }
+
+      function initStream() {
+        const source = new EventSource('/stream');
+        const dot = $('live-dot');
+        const text = $('live-indicator');
+
+        source.onopen = () => {
+          dot.style.background = 'var(--matcha-600)';
+          text.style.color = 'var(--clay-black)';
+        };
+
+        source.onerror = () => {
+          dot.style.background = 'var(--pomegranate-400)';
+          text.style.color = 'var(--warm-silver)';
+        };
+
+        source.addEventListener('ui.news.updated', async (e) => {
+          const event = JSON.parse(e.data);
+          const articleId = event.payload.article_id;
+          
+          if (state.articleIds.has(articleId)) return;
+
+          try {
+            const res = await fetch(`/articles/${articleId}`);
+            const article = await res.json();
+            
+            // Filter by region if not "all"
+            if (state.region !== 'all' && article.region !== state.region) return;
+
+            state.articleIds.add(article.id);
+            renderArticles([article], true); // true for prepend
+            updateLLMTicker([article], true);
+            fetchSidebarData(); // Update counters
+          } catch (err) {
+            console.error("Stream article fetch failed", err);
+          }
+        });
+
+        source.addEventListener('alert.created', () => {
+          fetchSidebarData(); // Refresh alerts
+        });
+
+        source.addEventListener('alert.delivered', () => {
+          fetchSidebarData(); // Refresh deliveries/alerts
+        });
+      }
+
+      // Updated renderArticles to support prepending
+      function renderArticles(newItems, prepend = false) {
+        const container = $('article-feed');
+        newItems.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'article-card';
+          card.style.animation = prepend ? 'popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)' : 'none';
+          card.innerHTML = `
+            <div class="article-eyebrow">
+              <span class="tag region">${item.region}</span>
+              <span class="tag">${item.source_id.split('-')[0]}</span>
+              ${decisionBadges(item).join('')}
+              <span style="margin-left:auto">${new Date(item.created_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>
+            </div>
+            <h2 class="article-title">${item.title}</h2>
+            <p class="article-summary">${item.summary || 'Extracting intelligence...'}</p>
+          `;
+          card.onclick = () => showDetail(item.id);
+          
+          if (prepend) {
+            container.insertBefore(card, container.firstChild);
+          } else {
+            container.appendChild(card);
+          }
+        });
+      }
+
+      function decisionBadges(article) {
+        const badges = [];
+        const decision = article.enrichment_decision || {};
+        const status = article.enrichment_status || {};
+        const prefilter = article.prefilter || {};
+        if (article.duplicate_of_article_id || decision.action === 'reuse_duplicate') {
+          badges.push('<span class="tag duplicate">duplicate</span>');
+        } else if (prefilter.reason === 'representative') {
+          badges.push('<span class="tag">representative</span>');
+        }
+        if (status.llm_summary_used === true) {
+          badges.push('<span class="tag llm">LLM summary</span>');
+        } else if (decision.action) {
+          badges.push('<span class="tag skip">LLM skipped</span>');
+        }
+        return badges;
+      }
+
+      function updateLLMTicker(articles, prepend = false) {
+        const fresh = articles
+          .filter(article => {
+            const status = article.enrichment_status || {};
+            return status.llm_summary_used === true && article.summary && !state.llmSummaryIds.has(article.id);
+          })
+          .map(article => ({
+            id: article.id,
+            title: article.title,
+            summary: article.summary,
+            region: article.region
+          }));
+
+        if (!fresh.length) {
+          renderLLMTicker();
+          return;
+        }
+
+        fresh.forEach(item => state.llmSummaryIds.add(item.id));
+        state.llmSummaries = prepend
+          ? [...fresh.reverse(), ...state.llmSummaries]
+          : [...state.llmSummaries, ...fresh];
+        state.llmSummaries = state.llmSummaries.slice(0, 20);
+        renderLLMTicker();
+      }
+
+      function renderLLMTicker() {
+        const track = $('llm-ticker-track');
+        if (!track) return;
+        if (!state.llmSummaries.length) {
+          track.innerHTML = '<span class="ticker-empty">Waiting for actual LLM summaries...</span>';
+          return;
+        }
+
+        track.innerHTML = '';
+        const repeated = [...state.llmSummaries, ...state.llmSummaries];
+        repeated.forEach(item => {
+          const el = document.createElement('span');
+          el.className = 'ticker-item';
+          const title = document.createElement('strong');
+          title.textContent = `${item.region}: ${item.title}`;
+          const summary = document.createElement('span');
+          summary.textContent = item.summary;
+          el.appendChild(title);
+          el.appendChild(summary);
+          track.appendChild(el);
+        });
+      }
+
+      function whyPanel(article, pushDecisions = []) {
+        const decision = article.enrichment_decision || {};
+        const status = article.enrichment_status || {};
+        const prefilter = article.prefilter || {};
+        const rows = [
+          ['Enrichment action', decision.action || 'not recorded'],
+          ['Policy summary source', decision.summary_source || 'not recorded'],
+          ['Actual summary source', status.summary_source || 'not recorded'],
+          ['LLM summary', status.llm_summary_used ? 'used' : (decision.allow_summary_llm ? 'allowed but not used' : 'skipped')],
+          ['Reason', decision.reason || prefilter.reason || 'not recorded'],
+          ['Field', prefilter.field || 'unknown'],
+          ['Duplicate of', article.duplicate_of_article_id || decision.duplicate_of_article_id || 'none'],
+          ['Push decisions', pushDecisions.length ? pushDecisions.map(d => `${d.rule_id}: ${d.action}`).join(', ') : 'none recorded']
+        ];
+        return `
+          <div class="why-panel">
+            <h3>Why This Appeared</h3>
+            ${rows.map(([label, value]) => `
+              <div class="why-row">
+                <strong>${label}</strong>
+                <span>${value}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      async function showDetail(id) {
+        const overlay = $('detail-overlay');
+        const header = $('detail-header');
+        const content = $('detail-content');
+        
+        overlay.style.display = 'flex';
+        header.innerHTML = '<h3>Loading document...</h3>';
+        content.innerHTML = '';
+
+        try {
+          const res = await fetch(`/articles/${id}`);
+          const article = await res.json();
+          const pushDecisions = await fetch(`/decisions/push?candidate_type=article&candidate_id=${id}&limit=10`)
+            .then(r => r.ok ? r.json() : [])
+            .catch(() => []);
+
+          header.innerHTML = `
+            <div class="article-eyebrow" style="margin-bottom:24px">
+              <span class="tag region">${article.region}</span>
+              <span class="tag">${article.source_id.split('-')[0]}</span>
+              ${decisionBadges(article).join('')}
+            </div>
+            <h1 style="font-size:44px; line-height:1.1">${article.title}</h1>
+            <div style="margin-top:24px">
+               ${article.url ? `<a href="${article.url}" target="_blank" style="color:var(--ube-800); font-weight:600; text-decoration:none">View Source Original ↗</a>` : ''}
+            </div>
+          `;
+          
+          const hasDifferentSummary = article.summary && article.summary !== article.content;
+          content.innerHTML = `
+            <div style="background:var(--pure-white); padding:32px; border-radius:24px; border:1px solid var(--oat-border)">
+              ${hasDifferentSummary ? `<p style="font-weight:600; font-size:20px; color:var(--clay-black); margin-bottom:32px">${article.summary}</p>` : ''}
+              <div style="white-space: pre-wrap; color:var(--clay-black)">${article.content || 'No detailed content available.'}</div>
+            </div>
+            ${whyPanel(article, pushDecisions)}
+          `;
+        } catch (e) {
+          header.innerHTML = '<h3>Failed to load document.</h3>';
+        }
+      }
+
+      async function fetchSidebarData() {
+        try {
+          const [metrics, alerts, clusters, trends] = await Promise.all([
+            fetch('/metrics').then(r => r.json()),
+            fetch('/alerts?limit=5').then(r => r.json()),
+            fetch('/clusters?limit=5').then(r => r.json()),
+            fetch('/trends?limit=5').then(r => r.json())
+          ]);
+
+          $('m-sources').innerText = metrics.sources;
+          $('m-articles').innerText = metrics.articles;
+          $('m-clusters').innerText = metrics.clusters;
+          $('m-trends').innerText = metrics.trends || 0;
+          $('m-alerts').innerText = metrics.alerts;
+          
+          // Update region counts
+          $('c-all').innerText = metrics.articles;
+          const regCounts = metrics.article_counts_by_region || {};
+          state.regions.forEach(r => {
+            const el = $(`c-${r.id}`);
+            if (el) el.innerText = regCounts[r.id] || 0;
+          });
+
+          $('alerts-list').innerHTML = alerts.map(a => `
+            <div class="rail-item">
+              <div class="article-eyebrow" style="margin-bottom:8px">
+                 <span class="tag alert" style="font-size:10px">${a.severity}</span>
+              </div>
+              <h4>${a.title}</h4>
+              <p>${a.summary.substring(0, 60)}...</p>
+            </div>
+          `).join('') || '<div style="padding:20px; color:var(--warm-silver)">No alerts yet.</div>';
+
+          $('clusters-list').innerHTML = clusters.map(c => `
+            <div class="rail-item">
+              <h4>${c.title}</h4>
+              <p>${c.source_count} sources • ${c.region}</p>
+            </div>
+          `).join('') || '<div style="padding:20px; color:var(--warm-silver)">No clusters yet.</div>';
+
+          $('trends-list').innerHTML = trends.map(t => `
+            <div class="rail-item">
+              <div class="article-eyebrow" style="margin-bottom:8px">
+                 <span class="tag">${t.scope}</span>
+                 <span class="tag ${t.level === 'high' ? 'alert' : ''}" style="font-size:10px">${t.level}</span>
+              </div>
+              <h4>${t.key}</h4>
+              <p>${t.count} items • ${Number(t.multiplier || 0).toFixed(2)}x baseline</p>
+            </div>
+          `).join('') || '<div style="padding:20px; color:var(--warm-silver)">No trends yet. Trend snapshots appear after enough recent articles are scored.</div>';
+
+        } catch (e) {
+          console.error("Sidebar sync failed", e);
+        }
+      }
+
+      // Infinite Scroll Logic
+      window.onscroll = () => {
+        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 500) {
+          fetchArticles();
+        }
+      };
+
+      $('close-detail').onclick = () => $('detail-overlay').style.display = 'none';
+      $('detail-overlay').onclick = (e) => {
+        if (e.target === $('detail-overlay')) $('detail-overlay').style.display = 'none';
+      }
+
+      // Initial Load
+      initRegions();
+      fetchArticles();
+      fetchSidebarData();
+      initStream();
+      setInterval(refreshLatestArticles, 15000);
+      setInterval(fetchSidebarData, 60000);
+    </script>
+  </body>
+</html>
